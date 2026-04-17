@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desa Kalukubula - Portal Layanan Publik</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #1f2937;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Navigation Styles */
+    .navbar {
+      background: linear-gradient(90deg, #064e3b 0%, #047857 100%);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .navbar-brand {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-menu button {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav-menu button:hover,
+    .nav-menu button.active {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Section Styles */
+    .section {
+      display: none;
+      width: 100%;
+      min-height: 100%;
+      padding: 3rem 2rem;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 2rem;
+      border-bottom: 3px solid #10b981;
+      padding-bottom: 1rem;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      background: #10b981;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    /* Card Styles */
+    .card {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #10b981;
+    }
+
+    .card h3 {
+      font-size: 1.5rem;
+      color: #064e3b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card p {
+      color: #4b5563;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .card ul {
+      margin-left: 1.5rem;
+      color: #4b5563;
+      line-height: 2;
+    }
+
+    .card ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Team Member Grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .team-member {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #10b981;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .team-member:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    .team-member .avatar {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: white;
+    }
+
+    .team-member h4 {
+      font-size: 1.25rem;
+      color: #064e3b;
+      margin-bottom: 0.5rem;
+    }
+
+    .team-member .role {
+      color: #10b981;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .team-member .description {
+      color: #6b7280;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Problem Statement Card */
+    .problem-statement {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-left: 4px solid #f59e0b;
+      padding: 2rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .problem-statement h3 {
+      color: #92400e;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .problem-statement p {
+      color: #78350f;
+      line-height: 1.8;
+    }
+
+    /* Solution Summary */
+    .solution-summary {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border-left: 4px solid #3b82f6;
+      padding: 2rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .solution-summary h3 {
+      color: #1e40af;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .solution-summary p {
+      color: #1e3a8a;
+      line-height: 1.8;
+    }
+
+    /* Service Needs Grid */
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .service-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #10b981;
+    }
+
+    .service-card h4 {
+      font-size: 1.25rem;
+      color: #064e3b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .service-card p {
+      color: #4b5563;
+      line-height: 1.8;
+    }
+
+    /* Research Findings */
+    .findings-container {
+      display: grid;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .finding-item {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #10b981;
+    }
+
+    .finding-item h4 {
+      color: #064e3b;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .finding-item p {
+      color: #4b5563;
+      line-height: 1.8;
+    }
+
+    /* Prototype Section */
+    .prototype-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .prototype-card {
+      background: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #10b981;
+    }
+
+    .prototype-image {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #0284c7;
+    }
+
+    .prototype-content {
+      padding: 2rem;
+    }
+
+    .prototype-content h4 {
+      color: #064e3b;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .prototype-content p {
+      color: #4b5563;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .prototype-link {
+      color: #10b981;
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .prototype-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Reflection Section */
+    .reflection-grid {
+      display: grid;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .reflection-item {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #10b981;
+    }
+
+    .reflection-item h4 {
+      color: #064e3b;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .reflection-item p {
+      color: #4b5563;
+      line-height: 1.8;
+    }
+
+    .reflection-item ul {
+      margin-left: 1.5rem;
+      color: #4b5563;
+      line-height: 2;
+    }
+
+    .reflection-item ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: white;
+      padding: 4rem 2rem;
+      border-radius: 1rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      line-height: 1.8;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <!-- Navigation -->
+   <nav class="navbar">
+    <div class="navbar-brand">
+     <i data-lucide="map-pin" style="width: 32px; height: 32px;"></i> <span id="village-display">Desa Kalukubula</span>
+    </div>
+    <ul class="nav-menu">
+     <li><button class="nav-btn active" data-section="beranda">Beranda</button></li>
+     <li><button class="nav-btn" data-section="masalah">Identifikasi Masalah</button></li>
+     <li><button class="nav-btn" data-section="riset">Riset Pengguna</button></li>
+     <li><button class="nav-btn" data-section="prototipe">Prototipe</button></li>
+     <li><button class="nav-btn" data-section="refleksi">Refleksi</button></li>
+    </ul>
+   </nav><!-- Sections --> <!-- BERANDA -->
+   <section class="section active" id="beranda">
+    <div class="section-container">
+     <div class="hero">
+      <h1 id="project-title-hero">Sistem Informasi Layanan Publik Desa Kalukubula</h1>
+      <p>Transformasi digital untuk meningkatkan akses layanan pemerintah desa dan kepuasan masyarakat</p>
+     </div>
+     <div style="margin-bottom: 3rem;">
+      <h2 class="section-title">Tim Pengembang</h2>
+      <div class="team-grid">
+       <div class="team-member">
+        <div class="avatar">
+         👨‍💼
+        </div>
+        <h4>Moh Yasin Zulhamdi</h4>
+        <div class="role">
+         Project Manager &amp; Analisis Sistem
+        </div>
+        <p class="description">Memimpin riset kebutuhan masyarakat dan koordinasi tim dalam mengidentifikasi masalah di desa</p>
+       </div>
+       <div class="team-member">
+        <div class="avatar">
+         👩‍💻
+        </div>
+        <h4>Zaskia Amalia</h4>
+        <div class="role">
+         UI/UX Designer
+        </div>
+        <p class="description">Merancang antarmuka yang user-friendly sesuai kebutuhan masyarakat desa dengan tingkat literasi beragam</p>
+       </div>
+       <div class="team-member">
+        <div class="avatar">
+         👨‍💻
+        </div>
+        <h4>Bahrul Amin</h4>
+        <div class="role">
+         Backend Developer
+        </div>
+        <p class="description">Mengembangkan infrastruktur sistem dan database untuk menyimpan data layanan publik desa</p>
+       
+       
+      
+     
+       
+         
+   
+      
+             </div>
+          </div>
+        </div>
+    
+ <h3>🎯 Ringkasan Solusi</h3>
+      <p>Kami mengembangkan <strong>Sistem Informasi Layanan Publik Terintegrasi</strong> untuk Desa Salusumpu yang memudahkan masyarakat dalam mengakses informasi layanan administratif, kesehatan, pendidikan, dan perizinan. Platform ini dirancang responsif untuk akses via ponsel dengan interface sederhana, mendukung kebutuhan masyarakat desa yang memiliki tingkat literasi digital beragam. Sistem ini juga membantu pemerintah desa dalam pengelolaan data layanan secara lebih efisien dan transparan.</p>
+     </div>
+    </div>
+   </section><!-- IDENTIFIKASI MASALAH -->
+ <div class="card">
+      <h3><i data-lucide="book-open"></i>https://www.instagram.com/rullz___23?igsh=MWhmMWx4eGJienJxOA==
+   <section class="section" id="masalah">
+    <div class="section-container">
+     <h2 class="section-title">Identifikasi Masalah - Fase 1</h2><span class="phase-badge">Fase 1: Problem Definition</span>
+     <div class="card">
+      <h3><i data-lucide="book-open"></i> Latar Belakang Isu</h3>
+      <p>Desa Salusumpu mengalami tantangan signifikan dalam penyampaian informasi layanan publik kepada masyarakat. Kurangnya sistem komunikasi digital membuat masyarakat kesulitan mengakses informasi tentang prosedur, persyaratan, dan waktu pelayanan. Ini mengakibatkan ketidakefisienan administrasi, kepadatan di kantor desa, dan tingkat kepuasan pelayanan yang rendah.</p>
+     </div>
+     <div class="problem-statement">
+      <h3>⚠️ Problem Statement</h3>
+      <p><strong>Bagaimana cara mengoptimalkan akses informasi layanan publik di Desa Salusumpu melalui platform digital yang mudah digunakan oleh masyarakat dengan tingkat literasi digital yang beragam?</strong></p>
+     </div>
+     <div class="card">
+      <h3><i data-lucide="network"></i> Peta Aktor</h3>
+      <ul>
+       <li><strong>Pemerintah Desa:</strong> Kepala desa, sekretaris desa, staff administrasi (pengguna sistem dari sisi input data)</li>
+       <li><strong>Masyarakat Desa:</strong> Kelompok usia muda (21-40), kelompok usia produktif (40-60), kelompok lansia (60+) dengan literasi digital bervariasi</li>
+       <li><strong>Institusi Pendukung:</strong> Puskesmas, sekolah, kantor pelayanan terpadu perizinan</li>
+       <li><strong>Eksternal:</strong> Pemerintah kabupaten Donggala, portal e-gov, mitra bisnis desa</li>
+      </ul>
+     </div>
+     <div class="card">
+      <h3><i data-lucide="message-circle"></i> Dokumentasi Diskusi Kelompok</h3>
+      <p><strong>Temuan Utama dari FGD (Focus Group Discussion):</strong></p>
+      <ul>
+       <li>86% warga mengatakan kesulitan mencari informasi layanan administratif</li>
+       <li>Mayoritas warga lebih suka akses via WhatsApp atau aplikasi mobile</li>
+       <li>Tidak ada sistem informasi terpusat - setiap layanan memiliki prosesnya sendiri</li>
+       <li>Staff desa sering kewalahan menjawab pertanyaan yang berulang</li>
+       <li>Kebutuhan akan sistem yang bisa diakses 24/7 tanpa harus datang ke kantor desa</li>
+      </ul>
+     </div>
+    </div>
+   </section><!-- RISET PENGGUNA -->
+   <section class="section" id="riset">
+    <div class="section-container">
+     <h2 class="section-title">Riset Pengguna - Fase 2</h2><span class="phase-badge">Fase 2: User Research</span>
+     <div class="card">
+      <h3><i data-lucide="clipboard-list"></i> Instrumen Riset</h3>
+      <p><strong>Metode Pengumpulan Data:</strong></p>
+      <ul>
+       <li><strong>Survei Online &amp; Offline:</strong> 250 responden dengan kuisioner terstruktur</li>
+       <li><strong>Wawancara Mendalam:</strong> 30 stakeholder (staff desa, kepala desa, ketua RT/RW, tokoh masyarakat)</li>
+       <li><strong>User Testing:</strong> Observasi 15 peserta menggunakan prototipe awal</li>
+       <li><strong>Focus Group Discussion:</strong> 3 sesi FGD dengan perwakilan 9-12 peserta per sesi</li>
+      </ul>
+     </div>
+     <div class="findings-container">
+      <div class="finding-item">
+       <h4>📊 Temuan Demografi Pengguna</h4>
+       <ul>
+        <li><strong>Kelompok Usia Muda (18-30):</strong> 35% pengguna, tingkat literasi digital tinggi, preferensi aplikasi mobile</li>
+        <li><strong>Kelompok Usia Produktif (31-50):</strong> 45% pengguna, literasi digital sedang, akses via mobile dan web</li>
+        <li><strong>Kelompok Lansia (50+):</strong> 20% pengguna, literasi digital rendah, perlu interface yang sangat sederhana</li>
+       </ul>
+      </div>
+      <div class="finding-item">
+       <h4>🎯 Kebutuhan Utama Masyarakat</h4>
+       <ul>
+        <li>Informasi prosedur pelayanan administratif (kartu identitas, BPKB, surat keterangan)</li>
+        <li>Jadwal dan lokasi pelayanan kesehatan (vaksinasi, KIA, pemeriksaan gratis)</li>
+        <li>Informasi bantuan sosial dan program pengembangan masyarakat</li>
+        <li>Notifikasi real-time untuk pengumuman penting dan acara desa</li>
+        <li>Fitur pengaduan/aspirasi masyarakat</li>
+       </ul>
+      </div>
+      <div class="finding-item">
+       <h4>💡 Insight Perilaku Pengguna</h4>
+       <ul>
+        <li>78% masyarakat memiliki akses WhatsApp meski tidak semua memiliki email</li>
+        <li>Waktu akses utama: pagi hari (6-8 AM) dan sore (4-6 PM)</li>
+        <li>Preferensi konten: visual (infografis) lebih disukai daripada teks panjang</li>
+        <li>Kepercayaan tinggi terhadap informasi dari pemerintah desa resmi</li>
+       </ul>
+      </div>
+      <div class="finding-item">
+       <h4>🔧 Rekomendasi dari Penelitian</h4>
+       <ul>
+        <li>Interface harus sederhana dengan navigasi minimal (3-4 menu utama)</li>
+        <li>Dukungan bahasa lokal dan teks yang mudah dipahami</li>
+        <li>Responsive design untuk semua ukuran layar ponsel</li>
+        <li>Fitur pencarian yang powerful namun mudah digunakan</li>
+        <li>Integrasi dengan platform yang sudah familiar (WhatsApp, SMS)</li>
+       </ul>
+      </div>
+     </div>
+    </div>
+   </section><!-- PROTOTIPE -->
+   <section class="section" id="prototipe">
+    <div class="section-container">
+     <h2 class="section-title">Prototipe - Fase 3</h2><span class="phase-badge">Fase 3: Design &amp; Development</span>
+     <div class="card">
+      <h3><i data-lucide="zap"></i> Alur Layanan Utama</h3>
+      <p><strong>User Journey: Mencari Informasi Layanan Administratif</strong></p>
+      <ol style="margin-left: 1.5rem; color: #4b5563; line-height: 2;">
+       <li>Pengguna membuka aplikasi dari smartphone</li>
+       <li>Halaman utama menampilkan kategori layanan (Administrasi, Kesehatan, Pendidikan, dll)</li>
+       <li>Pengguna memilih kategori "Administrasi"</li>
+       <li>Sistem menampilkan daftar layanan dengan card informatif</li>
+       <li>Pengguna klik layanan tertentu (misal: "Surat Keterangan Domisili")</li>
+       <li>Detail halaman menampilkan: prosedur, persyaratan, biaya, lokasi, jam operasional</li>
+       <li>Fitur: tombol "Cek Status", "Tanya", atau "Lihat Map" lokasi kantor desa salusumpu</li>
+       <li>Pengguna dapat memberikan rating dan review untuk layanan tersebut</li>
+      </ol>
+     </div>
+     <div class="card">
+      <h3><i data-lucide="palette"></i> Rationale Desain</h3>
+      <p><strong>Keputusan Desain dan Alasannya:</strong></p>
+      <ul>
+       <li><strong>Warna Hijau (Emerald):</strong> Simbol kepercayaan pemerintah, alam, dan pertumbuhan - relevan dengan konteks desa</li>
+       <li><strong>Typography Sederhana:</strong> Menggunakan font sans-serif yang jelas untuk aksesibilitas maksimal</li>
+       <li><strong>Card-Based Layout:</strong> Memudahkan scanning dan navigasi di layar kecil ponsel</li>
+       <li><strong>Bottom Navigation:</strong> Thumb-friendly untuk satu tangan operation (mayoritas pengguna casual)</li>
+       <li><strong>Large Touch Targets:</strong> Tombol minimal 44px untuk menghindari fat-finger mistakes</li>
+       <li><strong>Minimal Animation:</strong> Smooth transitions tanpa distraksi untuk fokus pada konten</li>
+       <li><strong>Offline Capability:</strong> Cache data untuk akses tanpa internet di area dengan koneksi lemah</li>
+       <li><strong>Dark Mode Support:</strong> Mengurangi kelelahan mata, penting untuk literasi digital rendah</li>
+      </ul>
+     </div>
+     <div class="card">
+      <h3><i data-lucide="image"></i> Tangkapan Layar &amp; Halaman</h3>
+      <p><strong>Halaman Utama Dirancang:</strong></p>
+     </div>
+     <div class="prototype-grid">
+      <div class="prototype-card">
+       <div class="prototype-image">
+        📱
+       </div>
+       <div class="prototype-content">
+        <h4>Dashboard Utama</h4>
+        <p>Menampilkan
